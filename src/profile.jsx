@@ -124,11 +124,11 @@ function PersonDetail({ id, onOpenEntity, embedded }) {
       {skills.length > 0 && (<><SectionTitle>Skills</SectionTitle><SkillPills skills={skills} /></>)}
 
       {listings && listings.length > 0 && (
-        <><SectionTitle count={listings.length}>Looking for</SectionTitle>{listings.map((l) => <ListingRow key={l.id} l={l} />)}</>
+        <><SectionTitle>Looking for</SectionTitle>{listings.map((l) => <ListingRow key={l.id} l={l} />)}</>
       )}
 
       {p.memberships && p.memberships.length > 0 && (
-        <><SectionTitle count={p.memberships.length}>Works at</SectionTitle>
+        <><SectionTitle>Works at</SectionTitle>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {p.memberships.map((m, i) => m.organizations && (
               <button key={i} onClick={() => onOpenEntity("org", m.organizations.id)} className="card" style={{ display: "flex", gap: 12, alignItems: "center", padding: "11px 13px", textAlign: "left", cursor: "pointer" }}>
@@ -190,11 +190,11 @@ function OrgDetail({ id, onOpenEntity, embedded }) {
       )}
 
       {listings && listings.length > 0 && (
-        <><SectionTitle count={listings.length}>Looking for</SectionTitle>{listings.map((l) => <ListingRow key={l.id} l={l} />)}</>
+        <><SectionTitle>Looking for</SectionTitle>{listings.map((l) => <ListingRow key={l.id} l={l} />)}</>
       )}
 
       {o.members && o.members.length > 0 && (
-        <><SectionTitle count={o.members.length}>Members who work here</SectionTitle>
+        <><SectionTitle>Members who work here</SectionTitle>
           <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
             {o.members.map((mb, i) => mb.profiles && (
               <button key={i} onClick={() => onOpenEntity("person", mb.profiles.id)} className="card" style={{ display: "flex", gap: 12, alignItems: "center", padding: "11px 13px", textAlign: "left", cursor: "pointer" }}>

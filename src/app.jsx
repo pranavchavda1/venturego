@@ -57,6 +57,8 @@ function App() {
           <EntityPage kind={entity.kind} id={entity.id} onOpenEntity={openEntity} onBack={() => setEntity(null)} />
         ) : view === "map" ? (
           <MapView key={t.mapStyle} onOpenEntity={openEntity} mapStyle={t.mapStyle} />
+        ) : view === "browse" ? (
+          <BrowseView onOpenEntity={openEntity} />
         ) : view === "listings" ? (
           <ListingsView onOpenEntity={openEntity} />
         ) : view === "events" ? (
@@ -84,7 +86,7 @@ function BootSplash() {
 
 function Header({ view, setView, me, onSignOut }) {
   const [menu, setMenu] = useState(false);
-  const nav = [["map", "Map", "map"], ["listings", "Looking for", "target"], ["events", "Events", "calendar"], ["connections", "Connections", "users"]];
+  const nav = [["map", "Map", "map"], ["browse", "Directory", "list"], ["listings", "Opportunities", "target"], ["events", "Events", "calendar"], ["connections", "Connections", "users"]];
   return (
     <header style={{ height: "var(--header-h)", flex: "0 0 auto", borderBottom: "1px solid var(--border)", background: "var(--surface)", display: "flex", alignItems: "center", padding: "0 18px", gap: 18, zIndex: 1000, position: "relative" }}>
       <BrandMark dark />

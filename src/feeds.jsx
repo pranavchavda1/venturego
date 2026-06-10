@@ -31,7 +31,7 @@ function ListingsView({ onOpenEntity }) {
 
   const shown = (items || []).filter((l) => !filter || l.target_type === filter);
   return (
-    <PageShell title="Looking for" sub="Open asks from people and organizations across Munich."
+    <PageShell title="Opportunities" sub="Open asks from people and organizations across Munich."
       action={<button className="btn btn-primary" onClick={() => setComposing(true)}><Icon name="plus" size={16} />Post a listing</button>}>
       <div style={{ display: "flex", gap: 8, marginBottom: 18, flexWrap: "wrap" }}>
         <button className={"chip" + (!filter ? " on" : "")} onClick={() => setFilter("")}>All</button>
@@ -141,6 +141,7 @@ function ListingComposer({ onClose, onPosted }) {
 function EventsView({ onOpenEntity }) {
   const [items, setItems] = useState(null);
   const [composing, setComposing] = useState(false);
+  const [selected, setSelected] = useState(null);
   const load = useCallback(() => window.DB.getEvents().then(setItems), []);
   useEffect(() => { load(); }, [load]);
   const now = Date.now();
@@ -151,17 +152,32 @@ function EventsView({ onOpenEntity }) {
       {!items ? [...Array(3)].map((_, i) => <div key={i} className="skeleton" style={{ height: 96, borderRadius: 14, marginBottom: 12 }} />)
         : upcoming.length === 0 ? <Empty icon="calendar" title="No upcoming events" />
         : <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {upcoming.map((e) => <EventCard key={e.id} e={e} onOpenEntity={onOpenEntity} />)}
+            {upcoming.map((e) => <EventCard key={e.id} e={e} onOpen={() => setSelected(e)} />)}
           </div>}
       {composing && <EventComposer onClose={() => setComposing(false)} onPosted={() => { setComposing(false); load(); }} />}
+      {selected && <EventModal e={selected} onOpenEntity={onOpenEntity} onClose={() => setSelected(null)} />}
     </PageShell>
   );
 }
 
-function EventCard({ e, onOpenEntity }) {
+function EventModal({ e, onOpenEntity, onClose }) {
+  const EventDrawer = window.EventDrawer;
+  return (
+    <Modal onClose={onClose} width={520}>
+      <div style={{ display: "flex", justifyContent: "flex-end", padding: "12px 14px 0" }}>
+        <button className="btn btn-ghost btn-sm" onClick={onClose} style={{ padding: 7 }}><Icon name="x" size={18} /></button>
+      </div>
+      <div className="scroll" style={{ padding: "4px 24px 26px", maxHeight: "78vh" }}>
+        <EventDrawer e={e} onOpenEntity={(k, id) => { onClose(); onOpenEntity(k, id); }} />
+      </div>
+    </Modal>
+  );
+}
+
+function EventCard({ e, onOpen }) {
   const d = new Date(e.starts_at);
   return (
-    <div className="card fade-up" style={{ display: "flex", gap: 16, padding: 16, alignItems: "center" }}>
+    <button onClick={onOpen} className="card fade-up" style={{ display: "flex", gap: 16, padding: 16, alignItems: "center", textAlign: "left", cursor: "pointer", width: "100%" }}>
       <div style={{ flex: "0 0 auto", width: 60, textAlign: "center", borderRadius: 12, border: "1px solid var(--border)", overflow: "hidden", background: "var(--surface-2)" }}>
         <div style={{ background: "var(--t-event)", color: "var(--paper)", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.08em", padding: "3px 0", textTransform: "uppercase" }}>{d.toLocaleDateString("en-GB", { month: "short" })}</div>
         <div style={{ fontSize: 24, fontWeight: 800, padding: "5px 0 6px" }}>{d.getDate()}</div>
@@ -175,8 +191,8 @@ function EventCard({ e, onOpenEntity }) {
           {e.profiles && <span style={{ display: "flex", alignItems: "center", gap: 5 }}><Icon name="user" size={14} />{e.profiles.name}</span>}
         </div>
       </div>
-      <button className="btn btn-outline btn-sm">Interested</button>
-    </div>
+      <span className="btn btn-outline btn-sm" style={{ pointerEvents: "none" }}>View<Icon name="chevron" size={14} /></span>
+    </button>
   );
 }
 

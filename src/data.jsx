@@ -194,6 +194,24 @@
     return data || [];
   }
 
+  // lightweight roster of real people (for event attendee lists, etc.)
+  async function listProfiles(limit = 80) {
+    const { data } = await sb.from("profiles").select("id, name, role_type, activity, workplace, bio").limit(limit);
+    return data || [];
+  }
+
+  // RSVPs — no attendee table in the schema, so the current user's
+  // own "going" state is persisted locally and merged into the roster.
+  const RSVP_KEY = "vg_rsvps";
+  function getRSVPs() { try { return JSON.parse(localStorage.getItem(RSVP_KEY) || "[]"); } catch (e) { return []; } }
+  function isGoing(eventId) { return getRSVPs().includes(eventId); }
+  function toggleRSVP(eventId) {
+    const s = new Set(getRSVPs());
+    s.has(eventId) ? s.delete(eventId) : s.add(eventId);
+    try { localStorage.setItem(RSVP_KEY, JSON.stringify([...s])); } catch (e) {}
+    return s.has(eventId);
+  }
+
   async function createEvent(payload) {
     const row = { host_id: state.user.id, title: payload.title, description: payload.description, starts_at: payload.starts_at, lat: payload.lat, lng: payload.lng };
     const { data, error } = await sb.from("events").insert(row).select().single();
@@ -243,6 +261,7 @@
     fetchMap, getProfileFull, getOrgFull,
     getListings, postListing,
     getEvents, createEvent,
+    listProfiles, isGoing, toggleRSVP,
     getConnections, sendConnect, respondConnect, connectionState,
   };
 })();
